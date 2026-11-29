@@ -1,18 +1,19 @@
 """MCP server：把 notes-qa 的能力做成**别的 Agent 能调用**的标准接口（第三阶段 H2）。
 
-三个工具，按"花不花钱"分层——这是本模块最重要的设计：
+四个工具，按"花不花钱"分层——这是本模块最重要的设计：
 
 | 工具 | 花钱 | 说明 |
 | ---- | ---- | ---- |
 | `search_corpus` | 否 | 本地混合检索（BM25 + 向量 + RRF）。别的 Agent **可以随便调** |
 | `read_chunk` | 否 | 按 `文件:位置` 取回原文片段。与上一个配合：先搜、再读原文 |
+| `check_nc_program` | 否 | NC 程序静态检查（第五阶段 H1）。**只收文本、不收路径**，见下方第 4 条约束 |
 | `review_question` | **是** | 完整四段式问答（2 次 deepseek 调用，约 2~7 分钱）。**默认关** |
 
 为什么花钱的那个必须有闸门：前两个是我自己在用，而 MCP 是**别的 Agent 自动调用**——
 它不知道"这次调用要花钱"，也不会替你省。所以闸门放在代码里（环境变量 + 次数上限 +
 每次返回花费与累计），而不是写在工具描述里"请少调用"。
 
-三条硬约束，都是本项目踩过的：
+四条硬约束，都是本项目踩过的：
 
 1. **不顶层 import fastembed**：CI 跑的是 `uv sync --frozen`（不带 `--extra rag`），
    顶层 import 会让 CI 全红。检索器懒加载——与 `web/server.py` 同一套做法（第 23 周结论）；
@@ -21,6 +22,10 @@
    （`from mcp.server.mcpserver import MCPServer`）。网上多数教程仍是 1.x 的
    `mcp.server.fastmcp` 写法，照抄会直接 `ModuleNotFoundError`——第 25 周探针实测过，
    迁移提示见 <https://py.sdk.modelcontextprotocol.io/v2/migration/>。
+4. **跨包只允许一个方向**：本文件可以 import `process_ai`（把 NC 检查挂上来），
+   反过来 `process_ai` 不许 import `notes-qa` 的任何东西。
+   `check_nc_program` 之所以**只收程序文本、不收文件路径**，是因为调用方是别的 Agent：
+   给它一个能读本地文件的参数，等于开一个路径穿越口（`notes-qa` 守了两个月的那条边界）。
 
 接线方法（Codex 的 `~/.codex/config.toml`）见同目录 `README.md`。
 """
@@ -46,8 +51,17 @@ _NOTES_QA = Path(__file__).resolve().parents[1]
 if str(_NOTES_QA) not in sys.path:
     sys.path.insert(0, str(_NOTES_QA))
 
+# 兄弟包 `process-ai` 同理：它和 `notes-qa` 是并列目录（`agent-learning/` 下），
+# 不在这条路径上时 `from process_ai import ...` 会 ModuleNotFoundError。
+# 这一段**必须在那条 import 之前**，理由与上面完全相同（台账 T46）。
+# pytest 里 `pyproject.toml` 的 `pythonpath` 已经带上了它，这里的插入对 pytest 无害（不重复插）。
+_PROCESS_AI = Path(__file__).resolve().parents[2] / "process-ai"
+if str(_PROCESS_AI) not in sys.path:
+    sys.path.insert(0, str(_PROCESS_AI))
+
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
+from process_ai import check_program
 from rag.retriever import DEFAULT_TOP_K, KNOWN_UNREADABLE_SOURCES
 
 # ---- 成本闸门 ----
@@ -312,8 +326,9 @@ def build_server(
         # 生产路径（`python -m mcp_server`）不需要 typer，列在这里不影响它。
         dependencies=["mcp[cli]"],
         instructions=(
-            "本地科研资料（数控 / 智能制造方向的论文）检索与问答。"
+            "本地科研资料（数控 / 智能制造方向的论文）检索与问答，外加数控程序静态检查。"
             "先用 search_corpus 找候选，再用 read_chunk 读原文；"
+            "要检查 G 代码就把程序文本交给 check_nc_program（只查语法与结构，不判工艺）；"
             "需要跨多篇组织答案时用 review_question——**它会花钱**，默认关闭。"
         ),
     )
@@ -445,6 +460,40 @@ def build_server(
         return result
 
     @server.tool(
+        title="检查 NC 程序（G 代码静态检查）",
+        annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False),
+    )
+    def check_nc_program(program: str) -> dict:
+        """检查一段数控车削 G 代码：语法、模态、圆弧参数、行程、刀补、进给、程序结束。
+
+        只读、本地、**不花钱**，可以随便调用。
+
+        **只收程序文本，不收文件路径**——调用方是 Agent，给它一个能读本地文件的参数
+        等于开一个路径穿越口。要看文件请先把内容读出来再传进来。
+
+        边界（必须原样转告使用者）：它只查"语法与结构一致性"，
+        **不判断工艺是否合理**（进给、转速、刀路选得好不好，本工具不管）。
+
+        Args:
+            program: 程序全文（可含 `(...)` 与 `;` 注释）。上限约 20 万字符，
+                超了只检查前面部分并在 `notes` 里说明。
+
+        Returns:
+            dict：`ok`（无 error 即真）/ `counts` / `issues`（每条含
+            `line_no`、`rule_id`、`severity`、`message`、`basis`、`hint`）/ `stats` / `notes`。
+        """
+        if not isinstance(program, str) or not program.strip():
+            return {"error": "program 不能为空", "ok": False, "counts": {}}
+
+        payload = check_program(program).to_dict()
+        payload["hint"] = (
+            "只查语法与结构一致性，不判工艺是否合理。"
+            "`basis_kind` 取值 standard(标准) / manual(手册) / inference(推断)；"
+            "行程与安全 Z 的默认值是示例，要按实际机床改。"
+        )
+        return payload
+
+    @server.tool(
         title="综述问答（会花钱）",
         annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True),
     )
@@ -556,12 +605,31 @@ def main(argv: list[str] | None = None) -> int:
         index_dir = index_dir_from_env()
         parts = ["chunks.jsonl", "vectors.npz", "meta.json"]
         missing = [p for p in parts if not (index_dir / p).exists()]
+        # 第 4 个工具的后端也要自检：跨包 import 断了的时候，光"索引就绪"会给人虚假的安心
+        # （T46 那类"换个入口就 ModuleNotFoundError"就是这样发生的）
+        try:
+            # 自检程序要写成"干净"的：从 2026-11-27 起没声明 G20/G21 会报 E008，
+            # 自检就会把"接线正常"误判成"后端坏了"。
+            nc_ready = check_program("G21\nG0 X50 Z2\nM30\n").ok
+            nc_error = ""
+        except (AttributeError, ImportError, TypeError, ValueError) as exc:
+            # 只接"接线坏了"这一类（跨包 import 缺函数/签名不符）；别的一律让它炸出来，
+            # 否则自检会把真正的缺陷吞成一句 "not ready"
+            nc_ready = False
+            nc_error = f"{type(exc).__name__}: {exc}"
         report = {
             "index_dir": str(index_dir),
             "index_ready": not missing,
             "missing": missing,
             "spend": spend_state(),
-            "tools": ["search_corpus", "read_chunk", "review_question"],
+            "tools": [
+                "search_corpus",
+                "read_chunk",
+                "check_nc_program",
+                "review_question",
+            ],
+            "nc_check_ready": nc_ready,
+            "nc_check_error": nc_error,
             "transport": "stdio",
         }
         print(json.dumps(report, ensure_ascii=False, indent=2))

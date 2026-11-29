@@ -119,6 +119,24 @@
     <div class="controls"><span id="hint">答案由 DeepSeek 生成，依据是本地资料（篇数见顶部“索引就绪”）；引用可点开回看原文片段。</span></div>
   </div>
 
+  <div class="card" id="rulesCard">
+    <div class="controls">
+      <b>规则库</b>
+      <span>离线查询，不调模型；规则只作提示，不判断对错</span>
+      <span id="fbstats">—</span>
+    </div>
+    <div class="controls">
+      <input id="rq" placeholder="例：车螺纹怎么选刀垫" style="flex:2;min-width:160px">
+      <input id="rmat" placeholder="材料（可空）" style="flex:1;min-width:90px">
+      <input id="rfeat" placeholder="特征，逗号分隔（可空）" style="flex:1;min-width:120px">
+      <input id="rtool" placeholder="刀具（可空）" style="flex:1;min-width:90px">
+      <input id="rstage" placeholder="阶段，如 粗车（可空）" style="flex:1;min-width:110px">
+      <input id="rop" placeholder="工序（默认车削）" style="flex:1;min-width:100px">
+      <button class="link" id="rbtn">查规则</button>
+    </div>
+    <div id="rout"></div>
+  </div>
+
   <div id="thread"></div>
 </main>
 
@@ -223,6 +241,157 @@ function stepLine(stepList, steps, event) {
   if (event.detail) detail.push(event.detail);
   line.className = event.status === "start" ? "run" : (event.status === "error" ? "err" : "done");
   line.textContent = label + (detail.length ? " · " + detail.join(" · ") : "");
+}
+
+// ---- 规则库（离线、不调模型）----
+function rulesText(text) {
+  return String(text == null ? "" : text).replace(/[&<>]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch]));
+}
+
+function renderRules(data) {
+  const out = $("rout");
+  const hits = data.rules || [];
+  const evidence = data.evidence || [];
+  const parts = [];
+  parts.push(
+    '<div class="status">规则命中 ' + hits.length + " 条 · 证据 " + evidence.length +
+    " 条 · 成本 $0.0000（不调模型）</div>"
+  );
+
+  for (const hit of hits) {
+    const rule = hit.rule || {};
+    const list = (rule.evidence || [])[0] || {};
+    const where = list.source ? "依据：" + rulesText(list.source) + ":" + rulesText(list.locator) : "依据：无";
+    parts.push(
+      '<div style="margin:8px 0;line-height:1.55">' +
+      "<b>[" + rulesText(rule.rule_id) + "]</b> " + rulesText(rule.statement) +
+      '<div style="opacity:.72">' + where + "</div>" +
+      // 三个按钮对应三档，不给"部分采纳"——那种说法事后没法统计
+      '<div class="fb" data-rule="' + rulesText(rule.rule_id) + '">' +
+      '<button class="link fb-btn" data-verdict="adopt">采纳</button>' +
+      '<button class="link fb-btn" data-verdict="reject">否决</button>' +
+      '<button class="link fb-btn" data-verdict="unsure">拿不准</button>' +
+      "</div></div>"
+    );
+  }
+
+  if (data.rules_note) {
+    parts.push('<div class="status">' + rulesText(data.rules_note) + "</div>");
+  }
+
+  if (evidence.length) {
+    parts.push('<div class="status">论文/手册证据</div>');
+    evidence.forEach((item, index) => {
+      // `SearchHit.to_dict()` 是**扁平**的（source_path / locator / text 都在顶层），
+      // 保留 `item.chunk` 的兜底只为兼容老结构；写成 `item.chunk.xxx` 会静默渲染成 `[]`。
+      const chunk = item.chunk || item;
+      const head = String(chunk.text || "").replace(/\s+/g, " ").slice(0, 90);
+      parts.push(
+        '<div style="margin:4px 0;line-height:1.5">' + (index + 1) + ". [" +
+        rulesText(chunk.source_path) + ":" + rulesText(chunk.locator) + "] " +
+        rulesText(head) + "…</div>"
+      );
+    });
+  }
+  if (data.evidence_note) {
+    parts.push('<div class="status">' + rulesText(data.evidence_note) + "</div>");
+  }
+  if (data.boundary) {
+    parts.push('<div class="status">' + rulesText(data.boundary) + "</div>");
+  }
+  out.innerHTML = parts.join("");
+}
+
+async function queryRules() {
+  const question = $("rq").value.trim();
+  const out = $("rout");
+  if (!question) {
+    out.innerHTML = '<div class="status">先写一个问题。</div>';
+    return;
+  }
+  out.innerHTML = '<div class="status">查询中…</div>';
+  const features = $("rfeat").value.split(/[,，;；\s]+/).map((s) => s.trim()).filter(Boolean);
+  try {
+    const resp = await fetch("/api/rules", {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({
+        question: question,
+        material: $("rmat").value.trim(),
+        features: features,
+        tool: $("rtool").value.trim(),
+        stage: $("rstage").value.trim(),
+        operation: $("rop").value.trim() || "车削",
+      }),
+    });
+    if (!resp.ok) {
+      const detail = await resp.text();
+      out.innerHTML = '<div class="status">查询失败（' + resp.status + "）：" + rulesText(detail) + "</div>";
+      return;
+    }
+    renderRules(await resp.json());
+  } catch (err) {
+    out.innerHTML = '<div class="status">连接中断：' + rulesText(String(err)) + "</div>";
+  }
+}
+
+// ---- 人工反馈（闭环）：采纳 / 否决 / 拿不准 ----
+// 一个页面会话算一个"任务"：同一会话里改主意只算最后一次，换会话算新记录。
+// 用 typeof 守卫：离线冒烟在无 window/crypto 的引擎里跑，直接引用会抛 ReferenceError
+const FEEDBACK_SESSION =
+  (typeof crypto !== "undefined" && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : "s" + String(Date.now());
+
+async function sendFeedback(box, ruleId, verdict) {
+  const labels = { adopt: "采纳", reject: "否决", unsure: "拿不准" };
+  box.innerHTML = '<span class="status">记录中…</span>';
+  try {
+    const resp = await fetch("/api/feedback", {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({
+        session: FEEDBACK_SESSION,
+        rule_id: ruleId,
+        verdict: verdict,
+        why: "",
+      }),
+    });
+    if (!resp.ok) {
+      box.innerHTML =
+        '<span class="status">记录失败（' + resp.status + "）：" + rulesText(await resp.text()) + "</span>";
+      return;
+    }
+    box.innerHTML = '<span class="status">已记录：' + labels[verdict] + "</span>";
+    refreshFeedbackStats();
+  } catch (err) {
+    box.innerHTML = '<span class="status">连接中断：' + rulesText(String(err)) + "</span>";
+  }
+}
+
+// 事件用委托：规则是渲染出来的，逐条绑会在每次查询后重绑一遍
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target && ev.target.closest && ev.target.closest(".fb-btn");
+    if (!btn) return;
+    const box = btn.closest(".fb");
+    sendFeedback(box, box.dataset.rule, btn.dataset.verdict);
+  });
+}
+
+async function refreshFeedbackStats() {
+  const span = $("fbstats");
+  if (!span) return;
+  try {
+    const resp = await fetch("/api/feedback/stats", { headers: authHeaders() });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    span.textContent = data.total
+      ? "已记录 " + data.total + " 条（采纳率 " + Math.round((data.adopt_rate || 0) * 100) + "%）"
+      : "还没有人工反馈";
+  } catch (err) {
+    span.textContent = "";
+  }
 }
 
 // ---- 一次问答 ----
@@ -580,6 +749,13 @@ function candidateBlock(view) {
 
 // ---- 事件绑定 ----
 $("send").addEventListener("click", ask);
+$("rbtn").addEventListener("click", queryRules);
+$("rq").addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter") {
+    ev.preventDefault();
+    queryRules();
+  }
+});
 $("q").addEventListener("keydown", (ev) => {
   if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); ask(); }
 });
@@ -607,6 +783,7 @@ $("tokenBtn").addEventListener("click", () => {
 });
 
 loadHealth();
+refreshFeedbackStats();
 </script>
 </body>
 </html>

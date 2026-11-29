@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from .chunk import Chunk
+from .chunk import Chunk, collapse_cjk_spacing
 from .parsers import ParsedBlock
 
 MIN_CHARS = 300
@@ -60,6 +60,10 @@ def chunk_blocks(
     overlap: int = OVERLAP,
 ) -> list[Chunk]:
     """把同源 ParsedBlock 列表切成 Chunk 列表。"""
+    # 先清 PDF 逐字定位留下的空格（见 `chunk.collapse_cjk_spacing`）。
+    # 必须在切之前做：切完再改会让 `start/end` 与 `text` 对不上。
+    blocks = [replace(block, text=collapse_cjk_spacing(block.text)) for block in blocks]
+
     chunks: list[Chunk] = []
     buf_text = ""
     buf_start = 0

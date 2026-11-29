@@ -44,6 +44,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent  # .../notes-qa
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 DEFAULT_INDEX_DIR = BASE_DIR / "data" / "index"
 DEFAULT_LOG_PATH = BASE_DIR / "data" / "usage_log.jsonl"
+DEFAULT_FEEDBACK_PATH = BASE_DIR.parent / "process-ai" / ".tasks" / "feedback.jsonl"
+"""与 `task feedback` 共用一份：网页上点"采纳"和命令行记的是同一类数据。"""
 ENV_FILE = BASE_DIR.parent / ".env"  # agent-learning/.env
 
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
@@ -112,6 +114,30 @@ def token_problem(token: str | None) -> str | None:
             "中文/emoji 会让浏览器直接拒绝发送请求。"
         )
     return None
+
+
+class FeedbackBody(BaseModel):
+    """人工反馈：网页上对某条规则点"采纳 / 否决 / 拿不准"。
+
+    `session` 由前端每次打开页面生成——一个会话算一个"任务"，
+    同一会话内改主意只算最后一次（与 `task feedback` 同一口径）。
+    """
+
+    session: str = ""
+    rule_id: str = ""
+    verdict: str = ""
+    why: str = ""
+
+
+class RulesBody(BaseModel):
+    """规则查询请求体。**离线、不调模型**，所以没有 session / 成本那些字段。"""
+
+    question: str = ""
+    material: str = ""
+    features: list[str] = []
+    tool: str = ""
+    stage: str = ""
+    operation: str = ""
 
 
 class AskBody(BaseModel):
@@ -185,6 +211,8 @@ def create_app(
     thinking_model: str | None = None,
     sessions: SessionStore | None = None,
     static_dir: str | Path | None = None,
+    rules_path: str | Path | None = None,
+    feedback_path: str | Path | None = None,
 ) -> FastAPI:
     """构造应用。**依赖注入是为了测试**：注入假检索器后，整条链路可以离线跑完
     （见 `tests/test_web.py`），不需要 fastembed、不联网、不花 token。"""
@@ -199,6 +227,10 @@ def create_app(
     app.state.thinking_model = thinking_model
     app.state.sessions = sessions or SessionStore()
     app.state.static_dir = Path(static_dir or STATIC_DIR)
+    app.state.rules_path = Path(rules_path) if rules_path else None
+    app.state.feedback_path = (
+        Path(feedback_path) if feedback_path else DEFAULT_FEEDBACK_PATH
+    )
 
     def get_retriever():
         """懒加载检索器：第一次提问时才把模型读进内存（约 1~3 秒）。
@@ -321,6 +353,87 @@ def create_app(
             media_type=media,
             headers={"Content-Disposition": content_disposition(filename(view, fmt))},
         )
+
+    @app.post("/api/rules")
+    async def api_rules(
+        body: RulesBody, request: Request, x_token: str | None = Header(default=None)
+    ) -> dict:
+        """规则库查询：规则命中（带手册页码）+ 论文证据。**0 元，不调模型。**
+
+        检索器起不来时只降级证据侧——规则库在 `process-ai/rules/`，与索引是两套东西。
+        """
+        check_token(request, x_token)
+        question = (body.question or "").strip()
+        if not question:
+            raise HTTPException(status_code=400, detail="问题不能为空。")
+        if len(question) > MAX_QUESTION_CHARS:
+            raise HTTPException(
+                status_code=400,
+                detail=f"问题过长（{len(question)} 字符），上限 {MAX_QUESTION_CHARS} 字符。",
+            )
+
+        from rag.dual_source import DEFAULT_RULES, RuleSchemaError
+
+        from web.rules import answer as rules_answer
+
+        features = tuple(item.strip() for item in body.features if item and item.strip())
+        # 工序的默认值（车削）由 `web.rules.answer` 统一处理，接口层不再各写一份
+
+        def run() -> dict:
+            retriever = None
+            try:
+                retriever = app.state.get_retriever()
+            except Exception:  # noqa: BLE001 —— 索引不可用只影响证据侧
+                retriever = None
+            return rules_answer(
+                question,
+                material=(body.material or "").strip(),
+                features=features,
+                tool=(body.tool or "").strip(),
+                stage=(body.stage or "").strip(),
+                operation=body.operation or "",
+                retriever=retriever,
+                rules_path=app.state.rules_path or DEFAULT_RULES,
+            )
+
+        try:
+            # 首次调用要加载向量模型（1~3 秒），放线程里别卡事件循环
+            return await asyncio.to_thread(run)
+        except RuleSchemaError as exc:
+            raise HTTPException(status_code=503, detail=f"规则库不可用：{exc}") from exc
+
+    @app.post("/api/feedback")
+    async def api_feedback(
+        body: FeedbackBody, request: Request, x_token: str | None = Header(default=None)
+    ) -> dict:
+        """记一条人工反馈：这条规则我采纳 / 否决 / 拿不准。
+
+        写进 `process-ai/.tasks/feedback.jsonl`，与命令行 `task feedback` 共用一份数据。
+        """
+        check_token(request, x_token)
+        from web.feedback import append as append_feedback
+
+        try:
+            entry = await asyncio.to_thread(
+                append_feedback,
+                app.state.feedback_path,
+                session=body.session,
+                rule_id=body.rule_id,
+                verdict=body.verdict,
+                why=body.why,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {"ok": True, "entry": entry}
+
+    @app.get("/api/feedback/stats")
+    async def api_feedback_stats(
+        request: Request, x_token: str | None = Header(default=None)
+    ) -> dict:
+        from web.feedback import stats as feedback_stats
+
+        check_token(request, x_token)
+        return await asyncio.to_thread(feedback_stats, app.state.feedback_path)
 
     @app.post("/api/ask")
     async def api_ask(
@@ -501,6 +614,14 @@ def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="命中思考判据时改用这个模型名（**以控制台为准**，不给就一直用 deepseek-flash）",
     )
     parser.add_argument(
+        "--rules",
+        default=None,
+        help=(
+            "规则库 JSONL（默认 process-ai/rules/工艺规则-抽取.jsonl）。"
+            "只影响界面上的「规则库」卡片；那条路径不调模型、不花钱"
+        ),
+    )
+    parser.add_argument(
         "--check", action="store_true", help="只做自检并退出，不启动服务"
     )
     return parser.parse_args(argv)
@@ -552,6 +673,7 @@ def main(argv: list[str] | None = None) -> int:
         log_path=None if args.no_log else Path(args.log).resolve(),
         token=args.token,
         thinking_model=args.thinking_model,
+        rules_path=args.rules,
     )
     print(f"[notes-qa] 本机打开 http://127.0.0.1:{args.port}")
     if not _is_local(args.host):

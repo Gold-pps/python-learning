@@ -26,6 +26,18 @@ def test_chunk_blocks_long_text_under_hard_bound(tmp_path):
     assert "短段落" in combined
 
 
+def test_chunk_blocks_cleans_pdf_character_spacing(tmp_path):
+    """切块前要清掉「逐字加空格」——否则长度统计、BM25、表格预筛全被带偏。"""
+    p = tmp_path / "t.md"
+    p.write_text("# T\n" + "切 削 加 工 通 用 工 艺 守 则 " * 40 + "\n", encoding="utf-8")
+    blocks = parse_md(p)
+    chunks = chunk_blocks(blocks, source_path="JBT.pdf", doc_type="md")
+
+    combined = "".join(c.text for c in chunks)
+    assert "切削加工通用工艺守则" in combined
+    assert "切 削" not in combined, "逐字空格必须被清掉"
+
+
 def test_chunk_blocks_short_doc_is_single_chunk(tmp_path):
     p = tmp_path / "t.md"
     p.write_text("# T\n一句话。\n", encoding="utf-8")

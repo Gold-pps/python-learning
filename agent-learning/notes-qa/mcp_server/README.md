@@ -10,16 +10,17 @@
 > 2026-10-19 第一次真接线时就出现了这个差别：Codex 用前两个工具自己写了一篇带 6 条引用的答案，
 > 读起来很顺，但那 6 条是它自己抄的、没人对账。
 
-## 三个工具（按"花不花钱"分层）
+## 四个工具（按"花不花钱"分层）
 
 | 工具 | 花钱 | 做什么 | 协议注解 |
 | ---- | ---- | ------ | -------- |
 | `search_corpus(query, top_k=8, subtopic="")` | 否 | 混合检索（BM25 + 向量 + RRF），返回命中与 **`文件:位置` 引用**、只给 240 字片段 | `read_only_hint=True`、`open_world_hint=False` |
 | `read_chunk(source_path, locator="")` | 否 | 按 `文件:位置` 取回**原文全文**；`locator` 留空则列出该文件有哪些位置（去重）。位置写法宽松（`第2页` = `第 2 页`），返回的是**规范写法**；一个位置有多个片段时**一次全给**并报 `parts_count` | 同上 |
+| `check_nc_program(program)` | 否 | 数控车削 G 代码静态检查：8 条规则（未知代码 / 圆弧参数 / 模态 / 行程 / 刀补 / 程序结束 / 进给 / 安全 Z），返回 `ok` + 每条问题的行号、规则、依据、建议。**只收程序文本、不收文件路径**；**只查语法与结构，不判工艺**（第五阶段 H1，实现在 `process-ai/`）。2026-11-02 已在 Codex 会话里真调通 | 同上 |
 | `review_question(question, multihop=True)` | **是** | 四段式综述答案（研究现状 / 方法对比 / 结论 / 可复用点）+ 引用校验计数 + 花费 | `open_world_hint=True`（会调外部 API） |
 
-**为什么分层**：前两个是我自己在用的本地检索，别的 Agent **可以随便调**；
-第三个一次要花 2~7 分钱（最多 2 次模型调用），而**自动调用它的不是人**——
+**为什么分层**：前三个是我自己在用的本地能力，别的 Agent **可以随便调**；
+最后一个一次要花 2~7 分钱（最多 2 次模型调用），而**自动调用它的不是人**——
 它不会替你省钱，所以闸门必须在代码里。
 
 ## 怎么跑
@@ -27,7 +28,7 @@
 在本目录（`agent-learning/notes-qa`）下：
 
 ```powershell
-uv run python -m mcp_server --check    # 自检：索引三件套 / 闸门状态 / 工具清单（不启动、不加载模型）
+uv run python -m mcp_server --check    # 自检：索引三件套 / 闸门状态 / 工具清单 / NC 检查器后端（不启动、不加载模型）
 uv run python -m mcp_server            # stdio 启动（不占端口；由客户端当子进程拉起）
 ```
 
@@ -66,7 +67,7 @@ args = [
 
 - 路径用**正斜杠**（TOML 里反斜杠要转义，没必要自找麻烦）；
 - **这条命令已实测**：从一个无关的 cwd（`%TEMP%`）发起 `uv --directory <notes-qa> run python -m mcp_server`，
-  发 `initialize` + `tools/list` 能拿回三个工具——**MCP 客户端拉子进程时不给 shell、cwd 也不由我们决定**，
+  发 `initialize` + `tools/list` 能拿回四个工具——**MCP 客户端拉子进程时不给 shell、cwd 也不由我们决定**，
   所以特意用 `--directory` 把目录写死（这也是 T48 那条"默认路径别看 cwd"的同一个道理）；
 - 改完要**重开会话**才加载（第 11 周踩过：MCP 加载失败时 Codex 会说"本会话没有加载任何 MCP server"）；
 - 先用 `--check` 确认索引齐了再接线，省得把"索引没建"当成"MCP 配错了"。
@@ -182,7 +183,7 @@ server 对象（本文件里叫 `server`）；如果它认不出来，就直接�
 > （长得像"多余的样板"，其实不是）。第一次跑 Inspector 就是被这个炸的：
 > `ModuleNotFoundError: No module named 'rag'`。别把那几行删掉。
 
-## 五条约束（都踩过，别再踩）
+## 六条约束（都踩过，别再踩）
 
 1. **不顶层 import fastembed**：CI 跑 `uv sync --frozen`（**不带** `--extra rag`），
    顶层 import 会让 CI 全红。检索器在 `get_retriever()` 里懒加载——与 `web/server.py` 同款；
@@ -195,14 +196,19 @@ server 对象（本文件里叫 `server`）；如果它认不出来，就直接�
    要原文请走 `read_chunk`——两个工具是配合设计，不是图省事；
 5. **`sys.path` 要自举**：`mcp dev`（Inspector）按**文件路径**用 `importlib` 加载，
    不会把 `notes-qa` 加进 `sys.path`——所以 `server.py` 顶部那几行看着像样板，其实是必需的，
-   **别删**（第一次跑 Inspector 就是被这个炸的，台账 T46）。
+   **别删**（第一次跑 Inspector 就是被这个炸的，台账 T46）；
+6. **跨包只允许一个方向**：本 server 可以 `import process_ai`（挂 `check_nc_program`），
+   `process_ai` 不许 import `notes-qa` 的任何东西。兄弟包的路径同样要在
+   `server.py` 顶部自举（`parents[2] / "process-ai"`），`tests/test_package_boundary.py`
+   会在干净的子进程里断言这条边界——文档靠记性，断言靠人跑。
 
 ## 测试
 
 ```powershell
-uv run pytest agent-learning/notes-qa/tests/test_mcp_server.py -q -p no:cacheprovider
+uv run pytest agent-learning/notes-qa/tests/test_mcp_server.py agent-learning/notes-qa/tests/test_mcp_nc_check.py -q -p no:cacheprovider
 ```
 
-8 条，全部离线（假检索器 + 假模型调用，不联网、不花钱）：协议注解、
+全部离线（假检索器 + 假模型调用，不联网、不花钱）：协议注解、
 只读工具能用、闸门默认拦得住（**用"一调就炸"的假调用断言**，不是看返回值像不像拒绝）、
-开了能跑且报花费、超上限停在说明上。
+开了能跑且报花费、超上限停在说明上；`check_nc_program` 另测"没有索引也能调"
+（故意不给 `NOTES_QA_INDEX`）、"空程序返回说明而不是抛异常"、"参数表里没有路径"。`

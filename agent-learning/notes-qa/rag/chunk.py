@@ -47,6 +47,29 @@ _NUMBERED = re.compile(r"\[\d{1,3}\]\s*[A-Za-z\u4e00-\u9fff]")
 
 REFERENCE_MIN_MARKERS = 4  # 至少这么多条"书目专属"特征
 
+# ---- PDF「逐字加空格」清洗 ----
+#
+# 实测（2026-11-04）：`JB/T 9168.2-1998《切削加工通用工艺守则》` 的文字层把每个汉字都
+# 单独定位，抽出来是「切 削 加 工 通 用 工 艺 守 则」——空格占比约 50%，于是：
+#   ① 被抽取器的 `--skip-tables` 当成表格碎片剔掉；
+#   ② 就算不剔，BM25 把每个字当一个词、向量也匹配不上。
+# 这不是"某份文件坏了"，是**老中文 PDF 的常见产物**，所以在切片段之前统一清掉。
+_CJK_CLASS = (
+    "\u3000-\u303f"  # CJK 标点（、。〈〉《》「」…）
+    "\u4e00-\u9fff"  # 汉字
+    "\uff00-\uffef"  # 全角符号/字母
+)
+_CJK_SPACING = re.compile(rf"(?<=[{_CJK_CLASS}])[ \t]+(?=[{_CJK_CLASS}])")
+
+
+def collapse_cjk_spacing(text: str) -> str:
+    """去掉**两个 CJK 字符之间**的空格。
+
+    只动 CJK-CJK 之间的空白：`0.3~0.5 mm`、`Ra 1.6`、`CoroCut QD` 这些跨语种的空格
+    必须留着（删了就把数值和单位粘一起了）。
+    """
+    return _CJK_SPACING.sub("", text or "")
+
 
 def _bibliography_markers(text: str) -> int:
     """数一段文本里的"书目专属"特征条数（正文里几乎不出现的那些）。"""
@@ -65,6 +88,12 @@ def looks_like_reference_list(text: str) -> bool:
     主判据：**书目专属特征 ≥ 4 条**（见 `_bibliography_markers`）。
     兜底判据：标题里明确写着"参考文献 / References"**且**有 ≥4 条编号式条目
     （挡那些既没有类型标识、也没有 DOI 的老式中文文献表）。
+
+    **已知局限（2026-11-02 实测，刻意不改）**：全角编号 `［１］` 与全角类型标识 `［Ｊ］`
+    匹配不到这里的正则，所以一部分中文书目页会被判成正文。试过在判断前加
+    `unicodedata.normalize("NFKC")`，全库会新标 **115 / 3906** 条，其中至少 1 条是
+    **论文标题页**（含"引用格式"块）——那是给所有检索功能用的内容，误杀的代价大于收益。
+    需要这份信息的地方（`rag/craft_extract.py` 的候选预筛）自己算一遍，不动这里的语义。
     """
     markers = _bibliography_markers(text)
     if markers >= REFERENCE_MIN_MARKERS:

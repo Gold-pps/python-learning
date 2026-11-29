@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 
-from rag.chunk import Chunk, looks_like_reference_list
+from rag.chunk import Chunk, collapse_cjk_spacing, looks_like_reference_list
 
 # 一段真实的参考文献页长这样（取自第 22 周实测里被误当候选的那一页）
 BIBLIOGRAPHY = (
@@ -22,6 +22,26 @@ BIBLIOGRAPHY = (
     "[4] HE Y，LIU F，WU T，et al. Analysis and estimation of energy consumption for numerical"
     " control machining[J]. Proceedings of the Institution of Mechanical Engineers，2012."
 )
+
+
+def test_collapse_cjk_spacing_fixes_the_pdf_character_spacing():
+    """老中文 PDF 把每个字单独定位，抽出来是「切 削 加 工」。
+
+    不清掉的话：① 抽取器会把它当表格碎片剔掉（空格占比 44%）；② BM25 按字算词，匹配不上。
+    """
+    raw = "3.1 车 刀 刀 杆 伸 出 刀 架 不 宜 太 长 ，一 般 长 度 不 应 超 过 1.5 倍"
+
+    fixed = collapse_cjk_spacing(raw)
+
+    assert "车刀刀杆伸出刀架不宜太长" in fixed
+    assert "1.5 倍" in fixed, "数值与单位之间的空格不能被删掉"
+    assert fixed.count(" ") < raw.count(" ")
+
+
+def test_collapse_cjk_spacing_keeps_cross_language_spaces():
+    text = "粗车后留 0.3~0.5 mm 余量，Ra 1.6，用 CoroCut QD 刀片"
+
+    assert collapse_cjk_spacing(text) == text, "中文与数字/英文之间本来就是正常空格"
 
 
 def test_looks_like_reference_list_flags_dense_bibliography():
@@ -81,6 +101,26 @@ def test_looks_like_reference_list_tolerates_spacing_in_et_al():
     )
 
     assert looks_like_reference_list(text)
+
+
+def test_fullwidth_bibliography_is_known_to_slip_through():
+    """全角编号的书目页**目前认不出来**——这是已知局限，不是期望行为。
+
+    钉住它有两个用处：① 哪天有人加了 NFKC 归一，这条会红，提示去量影响面
+    （全库会新标 115/3906 条，其中含论文标题页）；② 说明"为什么不去改共享判据"。
+    需要这份信息的调用方（`rag/craft_extract.py` 的候选预筛）自己判，不动这里的语义。
+    """
+    text = (
+        "参考文献:\n"
+        "［１］ 　 Ｊｕｒｅｔｚｋｏ ＭꎬＲｉｃｈｔｅｒ Ｅ. Ｇｅｏｍｅｔｒｉｃａｌ ｓｕｒｖｅｙ ｏｆ ｃｕｔｔｉｎｇ ｔｏｏｌｓ\n"
+        "［２］ 　 张三, 李四. 五轴数控后处理技术研究\n"
+        "［３］ 　 王五. 数控系统二次开发方法\n"
+        "［４］ 　 赵六. 曲面加工误差补偿研究\n"
+    )
+
+    assert looks_like_reference_list(text) is False, (
+        "若这里变 True，说明判据被改过，请先量影响面"
+    )
 
 
 def test_create_marks_reference_and_json_round_trip_keeps_it():

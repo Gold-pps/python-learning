@@ -76,16 +76,22 @@ def clean_state():
     mcp.reset_spend_state()
 
 
-# ---- 1. 协议层：三个工具与它们的只读/外部注解 ----
+# ---- 1. 协议层：四个工具与它们的只读/外部注解 ----
 
 
 def test_tools_are_registered_with_the_right_annotations():
     server = mcp.build_server()
     tools = {tool.name: tool for tool in asyncio.run(server.list_tools())}
 
-    assert set(tools) == {"search_corpus", "read_chunk", "review_question"}
+    assert set(tools) == {
+        "search_corpus",
+        "read_chunk",
+        "check_nc_program",
+        "review_question",
+    }
 
-    for name in ("search_corpus", "read_chunk"):
+    # 三个免费的都必须声明"只读 + 不出网"：注解写进协议才对调用方有意义
+    for name in ("search_corpus", "read_chunk", "check_nc_program"):
         annotations = tools[name].annotations
         assert annotations is not None, f"{name} 应带注解"
         assert annotations.read_only_hint is True, f"{name} 只读，要写进协议"
@@ -525,7 +531,13 @@ def test_stdio_handshake_lists_the_three_tools():
     assert "result" in replies.get(1, {}), f"initialize 没回成功：{stderr[-500:]}"
     assert 2 in replies, f"tools/list 没回：{stderr[-500:]}"
     tools = {tool["name"]: tool for tool in replies[2]["result"]["tools"]}
-    assert set(tools) == {"search_corpus", "read_chunk", "review_question"}
+    assert set(tools) == {
+        "search_corpus",
+        "read_chunk",
+        "check_nc_program",
+        "review_question",
+    }
     # 注解在**协议线上是驼峰**（Python 侧是蛇形）——客户端看到的是这个
     assert tools["search_corpus"]["annotations"]["readOnlyHint"] is True
+    assert tools["check_nc_program"]["annotations"]["readOnlyHint"] is True
     assert tools["review_question"]["annotations"]["openWorldHint"] is True
