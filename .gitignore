@@ -56,3 +56,6 @@ pytest-of-*/
 
 # IDE 的项目数据（会话、索引等），不属于源码
 .codebuddy/
+
+# 反馈导出的临时表（由 --export 生成，随时可重新导出）
+agent-learning/process-ai/feedback.csv
