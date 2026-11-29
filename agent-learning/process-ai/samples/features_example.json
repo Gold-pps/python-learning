@@ -1,0 +1,33 @@
+{
+  "part_no": "TURN-DEMO-01",
+  "material": "45 钢",
+  "operation": "车削",
+  "part_type": [
+    {
+      "type": "台阶轴"
+    }
+  ],
+  "geometry": [
+    {
+      "type": "外圆",
+      "dia": 52,
+      "length": 40
+    },
+    {
+      "type": "台阶",
+      "dia_from": 52,
+      "dia_to": 40,
+      "length": 50
+    },
+    {
+      "type": "端面",
+      "dia": 52
+    },
+    {
+      "type": "倒角",
+      "size": 1,
+      "count": 2
+    }
+  ],
+  "condition": []
+}

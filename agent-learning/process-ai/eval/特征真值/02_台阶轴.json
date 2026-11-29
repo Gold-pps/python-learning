@@ -1,0 +1,18 @@
+{
+  "part_no": "EVAL-02",
+  "name": "台阶轴",
+  "status": "待核对",
+  "source": "尺寸按建模方案预填，建完模型后逐个核对（差值必须为 0）",
+  "material": "45 钢",
+  "operation": "车削",
+  "part_type": [{"type": "台阶轴"}],
+  "geometry": [
+    {"type": "外圆", "dia": 52, "length": 40},
+    {"type": "外圆", "dia": 40, "length": 50},
+    {"type": "台阶", "dia_from": 52, "dia_to": 40},
+    {"type": "圆角", "radius": 2, "count": 1},
+    {"type": "端面", "dia": 52, "count": 2},
+    {"type": "倒角", "size": 1, "count": 2}
+  ],
+  "condition": []
+}

@@ -1,0 +1,8 @@
+{
+  "part_no": "TURN-DEMO-01",
+  "material": "45 钢",
+  "blank_diameter_mm": 52,
+  "blank_length_mm": 120,
+  "features": ["外圆", "端面"],
+  "note": "示例需求单：只用于跑通编排，不代表真实工艺，也不含材料/机床的全部必要条件"
+}

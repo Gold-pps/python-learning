@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "note": "规则库 applies_to.features 的实际用词（2026-11-15 从 71 条规则里数出来的 36 个）。分三档：geometry 能由三维识别给出；condition 只能人工填（工况/刚性/装夹）；part_type 是零件类型，由整体特征组合判断，不单独识别。同义词都指向一个规范词，避免「端面切槽」和「端面槽」两套写法。",
+  "geometry": {
+    "端面": {"synonyms": ["端面"], "attributes": {"dia": "mm 直径"}},
+    "外圆": {"synonyms": ["外圆"], "attributes": {"dia": "mm 直径", "length": "mm 长度"}},
+    "内孔": {
+      "synonyms": ["内孔", "孔", "孔与基准端面"],
+      "attributes": {"dia": "mm 直径", "depth": "mm 深度", "datum_face": "是否有基准端面要求"}
+    },
+    "台阶": {"synonyms": ["台阶", "台阶面"], "attributes": {"dia_from": "mm", "dia_to": "mm", "length": "mm"}},
+    "圆锥面": {"synonyms": ["圆锥面", "锥面"], "attributes": {"angle": "度", "length": "mm"}},
+    "成形面": {"synonyms": ["成形面"], "attributes": {"profile": "轮廓描述"}},
+    "切槽": {"synonyms": ["切槽", "槽"], "attributes": {"width": "mm 槽宽", "bottom_dia": "mm 槽底直径", "position": "mm 位置"}},
+    "端面切槽": {"synonyms": ["端面切槽", "端面槽"], "attributes": {"width": "mm", "inner_dia": "mm", "outer_dia": "mm"}},
+    "薄壁": {
+      "synonyms": ["薄壁", "薄壁件", "薄壁圆环", "thin wall"],
+      "attributes": {"wall_thickness": "mm 壁厚", "ratio": "壁厚 / 外径"},
+      "note": "派生特征：由外圆与内孔直径算出，不直接来自 STEP。阈值见 part_import.WALL_THIN_MM（默认壁厚 ≤3mm）。2026-11-28 加：真实零件（圆环 Ø41/Ø39）壁厚 1mm，这类零件的难点是变形与夹紧，库里此前无法表达。"
+    },
+    "深孔": {
+      "synonyms": ["深孔", "深孔件", "deep hole"],
+      "attributes": {"depth": "mm 孔深", "ratio": "孔深 / 孔径"},
+      "note": "派生特征：孔径与孔深之比超过 part_import.DEEP_HOLE_RATIO（默认 4）时由 import-part 自动加上。"
+    },
+    "切断": {
+      "synonyms": ["切断", "切断实心工件", "切断空心工件"],
+      "attributes": {"blank": "实心 / 空心"}
+    },
+    "型腔": {
+      "synonyms": ["型腔", "凹腔", "pocket"],
+      "attributes": {"depth": "mm 深度", "corner_radius": "mm 转角半径"},
+      "note": "铣削类特征。2026-11-27 从 CR-0092（穿过孔或型腔时切速与进给降 25%）的数里收进来；车削规则用不到，但词表要能认出它，否则下游静默少查。"
+    },
+    "螺纹": {
+      "synonyms": ["螺纹", "左旋螺纹", "右旋螺纹", "多头螺纹", "多头蜗杆", "牙顶", "蜗杆"],
+      "attributes": {"pitch": "mm 螺距", "length": "mm", "hand": "左旋 / 右旋", "starts": "头数", "insert": "全齿形 / V 型 / 多刃 / C 型"}
+    },
+    "倒角": {"synonyms": ["倒角"], "attributes": {"size": "mm", "count": "个数"}},
+    "圆角": {"synonyms": ["圆角", "圆弧过渡"], "attributes": {"radius": "mm"}},
+    "复杂曲面": {
+      "synonyms": ["复杂凹曲面", "整体叶轮流道", "小侧倾角叶片流道", "大侧倾角叶片流道"],
+      "attributes": {"kind": "凹曲面 / 流道 / 叶片"}
+    }
+  },
+  "condition": {
+    "长悬伸": {"synonyms": ["长悬伸"], "attributes": {"overhang_ratio_H": "悬伸 / 刀杆高度"}},
+    "低刚性工件": {"synonyms": ["低刚性工件"], "attributes": {}},
+    "细长轴": {"synonyms": ["细长轴"], "attributes": {"length_dia_ratio": "长径比"}},
+    "两顶尖装夹": {"synonyms": ["两顶尖间加工", "两顶尖装夹"], "attributes": {}},
+    "偏重工件": {"synonyms": ["不规则偏重工件"], "attributes": {}},
+    "支承面小": {"synonyms": ["支承面小、高度高的工件", "支承面小"], "attributes": {}},
+    "断屑不良": {"synonyms": ["断屑不良"], "attributes": {}},
+    "位置公差要求": {"synonyms": ["有位置公差要求的表面"], "attributes": {"tolerance": "mm"}}
+  },
+  "part_type": {
+    "轴类": {"synonyms": ["轴类工件", "轴类零件"], "attributes": {}},
+    "台阶轴": {"synonyms": ["台阶轴"], "attributes": {}},
+    "法兰": {"synonyms": ["法兰", "法兰盘"], "attributes": {}},
+    "齿轮齿坯": {"synonyms": ["圆柱齿轮齿坯", "齿坯"], "attributes": {}}
+  }
+}

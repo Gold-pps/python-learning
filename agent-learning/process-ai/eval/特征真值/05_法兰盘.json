@@ -1,0 +1,20 @@
+{
+  "part_no": "EVAL-05",
+  "name": "法兰盘",
+  "status": "待核对",
+  "source": "尺寸按建模方案预填，建完模型后逐个核对（差值必须为 0）",
+  "material": "45 钢",
+  "operation": "车削",
+  "part_type": [{"type": "法兰"}],
+  "geometry": [
+    {"type": "外圆", "dia": 120, "length": 15},
+    {"type": "外圆", "dia": 60, "length": 10},
+    {"type": "端面", "dia": 120, "count": 1},
+    {"type": "端面", "dia": 60, "count": 1},
+    {"type": "内孔", "dia": 40, "depth": 25},
+    {"type": "内孔", "dia": 10, "depth": 15, "count": 4, "pcd": 90},
+    {"type": "倒角", "size": 2, "count": 2},
+    {"type": "倒角", "size": 1, "count": 4}
+  ],
+  "condition": []
+}

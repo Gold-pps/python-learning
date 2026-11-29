@@ -1,0 +1,18 @@
+{
+  "part_no": "EVAL-04",
+  "name": "螺纹轴",
+  "status": "待核对",
+  "source": "尺寸按建模方案预填；螺纹用 NX 修饰螺纹时，识别工具多半认不出，这一条要单独记",
+  "material": "45 钢",
+  "operation": "车削",
+  "part_type": [{"type": "轴类"}],
+  "geometry": [
+    {"type": "外圆", "dia": 40, "length": 100},
+    {"type": "外圆", "dia": 30, "length": 40},
+    {"type": "螺纹", "pitch": 2, "length": 40, "hand": "右旋", "starts": 1},
+    {"type": "切槽", "width": 3, "bottom_dia": 28, "position_from_right": 44},
+    {"type": "端面", "dia": 30, "count": 1},
+    {"type": "端面", "dia": 40, "count": 1}
+  ],
+  "condition": []
+}

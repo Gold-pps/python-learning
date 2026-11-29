@@ -1,0 +1,16 @@
+{
+  "part_no": "EVAL-03",
+  "name": "带槽轴",
+  "status": "待核对",
+  "source": "尺寸按建模方案预填，建完模型后逐个核对（差值必须为 0）",
+  "material": "45 钢",
+  "operation": "车削",
+  "part_type": [{"type": "轴类"}],
+  "geometry": [
+    {"type": "外圆", "dia": 50, "length": 100},
+    {"type": "切槽", "width": 5, "bottom_dia": 42, "position_from_right": 30},
+    {"type": "端面", "dia": 50, "count": 2},
+    {"type": "倒角", "size": 0.5, "count": 2}
+  ],
+  "condition": []
+}

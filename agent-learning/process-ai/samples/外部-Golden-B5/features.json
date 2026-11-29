@@ -1,0 +1,1036 @@
+{
+  "part_id": "golden-b5",
+  "source_sha256": "20dc812a3702d91c4df53560ef6c4b8114faedbbb77bec913d40f0b5267eff53",
+  "turning": {
+    "status": "recognized",
+    "features": [
+      {
+        "feature_id": "MF_001",
+        "type": "external_cylindrical_surface",
+        "coordinate_frame_id": "part_absolute",
+        "body_id": "B0001",
+        "face_ids": [
+          "B0001_F000001"
+        ],
+        "edge_ids": [
+          "B0001_E000007",
+          "B0001_E000009",
+          "B0001_E000010",
+          "B0001_E000012"
+        ],
+        "axis": {
+          "axis_id": "AX_PRIMARY",
+          "coordinate_frame_id": "part_absolute",
+          "origin": {
+            "x": -5.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "origin_selection": "analytic_face_axis",
+          "evidence": [
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000001",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000002",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000003",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000005",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            }
+          ],
+          "confidence": "medium"
+        },
+        "axial_range": [
+          0.0,
+          5.0
+        ],
+        "radial_range": [
+          20.5,
+          20.5
+        ],
+        "source": "deterministic_brep_profile_analysis",
+        "confidence": "high",
+        "radius": 20.5,
+        "diameter": 41.0,
+        "length": 5.0,
+        "start_point": {
+          "x": -5.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "end_point": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "classification_reason": "largest_radius_fallback",
+        "axis_id": "AX_PRIMARY",
+        "surface_orientation": {
+          "status": "resolved_from_profile_material_test",
+          "outward_normal_rule": "radial_away_from_primary_axis",
+          "solid_side": "radial_inward"
+        }
+      },
+      {
+        "feature_id": "MF_002",
+        "type": "internal_cylindrical_bore_segment",
+        "coordinate_frame_id": "part_absolute",
+        "body_id": "B0001",
+        "face_ids": [
+          "B0001_F000002"
+        ],
+        "edge_ids": [
+          "B0001_E000003",
+          "B0001_E000002",
+          "B0001_E000008",
+          "B0001_E000011"
+        ],
+        "axis": {
+          "axis_id": "AX_PRIMARY",
+          "coordinate_frame_id": "part_absolute",
+          "origin": {
+            "x": -5.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "origin_selection": "analytic_face_axis",
+          "evidence": [
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000001",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000002",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000003",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000005",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            }
+          ],
+          "confidence": "medium"
+        },
+        "axial_range": [
+          0.0,
+          5.0
+        ],
+        "radial_range": [
+          0.0,
+          19.5
+        ],
+        "source": "deterministic_brep_profile_analysis",
+        "confidence": "high",
+        "radius": 19.5,
+        "diameter": 39.0,
+        "length": 5.0,
+        "start_point": {
+          "x": -5.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "end_point": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "classification_reason": "largest_radius_fallback",
+        "axis_id": "AX_PRIMARY",
+        "surface_orientation": {
+          "status": "resolved_from_profile_material_test",
+          "outward_normal_rule": "radial_toward_primary_axis",
+          "solid_side": "radial_outward"
+        }
+      },
+      {
+        "feature_id": "MF_003",
+        "type": "external_cylindrical_surface",
+        "coordinate_frame_id": "part_absolute",
+        "body_id": "B0001",
+        "face_ids": [
+          "B0001_F000003"
+        ],
+        "edge_ids": [
+          "B0001_E000001",
+          "B0001_E000009",
+          "B0001_E000010",
+          "B0001_E000005"
+        ],
+        "axis": {
+          "axis_id": "AX_PRIMARY",
+          "coordinate_frame_id": "part_absolute",
+          "origin": {
+            "x": -5.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "origin_selection": "analytic_face_axis",
+          "evidence": [
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000001",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000002",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000003",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000005",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            }
+          ],
+          "confidence": "medium"
+        },
+        "axial_range": [
+          0.0,
+          5.0
+        ],
+        "radial_range": [
+          20.5,
+          20.5
+        ],
+        "source": "deterministic_brep_profile_analysis",
+        "confidence": "high",
+        "radius": 20.5,
+        "diameter": 41.0,
+        "length": 5.0,
+        "start_point": {
+          "x": -5.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "end_point": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "classification_reason": "largest_radius_fallback",
+        "axis_id": "AX_PRIMARY",
+        "surface_orientation": {
+          "status": "resolved_from_profile_material_test",
+          "outward_normal_rule": "radial_away_from_primary_axis",
+          "solid_side": "radial_inward"
+        }
+      },
+      {
+        "feature_id": "MF_004",
+        "type": "internal_cylindrical_bore_segment",
+        "coordinate_frame_id": "part_absolute",
+        "body_id": "B0001",
+        "face_ids": [
+          "B0001_F000005"
+        ],
+        "edge_ids": [
+          "B0001_E000003",
+          "B0001_E000002",
+          "B0001_E000006",
+          "B0001_E000004"
+        ],
+        "axis": {
+          "axis_id": "AX_PRIMARY",
+          "coordinate_frame_id": "part_absolute",
+          "origin": {
+            "x": -5.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "origin_selection": "analytic_face_axis",
+          "evidence": [
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000001",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000002",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000003",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000005",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            }
+          ],
+          "confidence": "medium"
+        },
+        "axial_range": [
+          0.0,
+          5.0
+        ],
+        "radial_range": [
+          0.0,
+          19.5
+        ],
+        "source": "deterministic_brep_profile_analysis",
+        "confidence": "high",
+        "radius": 19.5,
+        "diameter": 39.0,
+        "length": 5.0,
+        "start_point": {
+          "x": -5.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "end_point": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "classification_reason": "largest_radius_fallback",
+        "axis_id": "AX_PRIMARY",
+        "surface_orientation": {
+          "status": "resolved_from_profile_material_test",
+          "outward_normal_rule": "radial_toward_primary_axis",
+          "solid_side": "radial_outward"
+        }
+      },
+      {
+        "feature_id": "MF_005",
+        "type": "negative_axis_end_face",
+        "coordinate_frame_id": "part_absolute",
+        "body_id": "B0001",
+        "face_ids": [
+          "B0001_F000004"
+        ],
+        "edge_ids": [
+          "B0001_E000008",
+          "B0001_E000006",
+          "B0001_E000001",
+          "B0001_E000007"
+        ],
+        "axis": {
+          "axis_id": "AX_PRIMARY",
+          "coordinate_frame_id": "part_absolute",
+          "origin": {
+            "x": -5.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "origin_selection": "analytic_face_axis",
+          "evidence": [
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000001",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000002",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000003",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000005",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            }
+          ],
+          "confidence": "medium"
+        },
+        "axial_range": [
+          0.0,
+          0.0
+        ],
+        "radial_range": [
+          19.5,
+          20.5
+        ],
+        "source": "deterministic_brep_profile_analysis",
+        "confidence": "high",
+        "axial_position": 0.0,
+        "plane_point": {
+          "x": -5.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "plane_normal": {
+          "x": 1.0,
+          "y": -0.0,
+          "z": -0.0
+        },
+        "boundary_radii": [
+          19.5,
+          19.5,
+          20.5,
+          20.5
+        ],
+        "axis_id": "AX_PRIMARY",
+        "legacy_type": "left_or_start_end_face",
+        "surface_orientation": {
+          "status": "unresolved",
+          "geometric_plane_normal": {
+            "x": 1.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "outward_normal": null,
+          "solid_side": null,
+          "material_side_test": {
+            "status": "profile_unavailable",
+            "material_negative_axis_side": null,
+            "material_positive_axis_side": null
+          }
+        }
+      },
+      {
+        "feature_id": "MF_006",
+        "type": "positive_axis_end_face",
+        "coordinate_frame_id": "part_absolute",
+        "body_id": "B0001",
+        "face_ids": [
+          "B0001_F000006"
+        ],
+        "edge_ids": [
+          "B0001_E000004",
+          "B0001_E000011",
+          "B0001_E000005",
+          "B0001_E000012"
+        ],
+        "axis": {
+          "axis_id": "AX_PRIMARY",
+          "coordinate_frame_id": "part_absolute",
+          "origin": {
+            "x": -5.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "origin_selection": "analytic_face_axis",
+          "evidence": [
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000001",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000002",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000003",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000005",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            }
+          ],
+          "confidence": "medium"
+        },
+        "axial_range": [
+          5.0,
+          5.0
+        ],
+        "radial_range": [
+          19.5,
+          20.5
+        ],
+        "source": "deterministic_brep_profile_analysis",
+        "confidence": "high",
+        "axial_position": 5.0,
+        "plane_point": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "plane_normal": {
+          "x": 1.0,
+          "y": -0.0,
+          "z": -0.0
+        },
+        "boundary_radii": [
+          19.5,
+          19.5,
+          20.5,
+          20.5
+        ],
+        "axis_id": "AX_PRIMARY",
+        "legacy_type": "right_or_end_end_face",
+        "surface_orientation": {
+          "status": "unresolved",
+          "geometric_plane_normal": {
+            "x": 1.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "outward_normal": null,
+          "solid_side": null,
+          "material_side_test": {
+            "status": "profile_unavailable",
+            "material_negative_axis_side": null,
+            "material_positive_axis_side": null
+          }
+        }
+      }
+    ],
+    "feature_groups": [
+      {
+        "feature_id": "MF_BORE_GROUP_001",
+        "type": "stepped_through_bore",
+        "coordinate_frame_id": "part_absolute",
+        "axis": {
+          "axis_id": "AX_PRIMARY",
+          "coordinate_frame_id": "part_absolute",
+          "origin": {
+            "x": -5.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "origin_selection": "analytic_face_axis",
+          "evidence": [
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000001",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000002",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000003",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000005",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            }
+          ],
+          "confidence": "medium"
+        },
+        "axial_range": [
+          0.0,
+          5.0
+        ],
+        "total_length": 5.0,
+        "opens_at_start": true,
+        "opens_at_end": true,
+        "segments": [
+          {
+            "segment_feature_id": "MF_002",
+            "diameter": 39.0,
+            "axial_range": [
+              0.0,
+              5.0
+            ],
+            "length": 5.0,
+            "face_ids": [
+              "B0001_F000002"
+            ]
+          }
+        ],
+        "face_ids": [
+          "B0001_F000002"
+        ],
+        "confidence": "high"
+      },
+      {
+        "feature_id": "MF_BORE_GROUP_002",
+        "type": "stepped_through_bore",
+        "coordinate_frame_id": "part_absolute",
+        "axis": {
+          "axis_id": "AX_PRIMARY",
+          "coordinate_frame_id": "part_absolute",
+          "origin": {
+            "x": -5.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "direction": {
+            "x": 1.0,
+            "y": -0.0,
+            "z": -0.0
+          },
+          "origin_selection": "analytic_face_axis",
+          "evidence": [
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000001",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000002",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000003",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            },
+            {
+              "source": "analytic_face_axis",
+              "face_id": "B0001_F000005",
+              "origin": {
+                "x": -5.0,
+                "y": 0.0,
+                "z": 0.0
+              },
+              "direction": {
+                "x": 1.0,
+                "y": -0.0,
+                "z": -0.0
+              }
+            }
+          ],
+          "confidence": "medium"
+        },
+        "axial_range": [
+          0.0,
+          5.0
+        ],
+        "total_length": 5.0,
+        "opens_at_start": true,
+        "opens_at_end": true,
+        "segments": [
+          {
+            "segment_feature_id": "MF_004",
+            "diameter": 39.0,
+            "axial_range": [
+              0.0,
+              5.0
+            ],
+            "length": 5.0,
+            "face_ids": [
+              "B0001_F000005"
+            ]
+          }
+        ],
+        "face_ids": [
+          "B0001_F000005"
+        ],
+        "confidence": "high"
+      }
+    ],
+    "feature_geometry_mapping": [
+      {
+        "manufacturing_feature_id": "MF_001",
+        "face_ids": [
+          "B0001_F000001"
+        ],
+        "edge_ids": [
+          "B0001_E000007",
+          "B0001_E000009",
+          "B0001_E000010",
+          "B0001_E000012"
+        ]
+      },
+      {
+        "manufacturing_feature_id": "MF_002",
+        "face_ids": [
+          "B0001_F000002"
+        ],
+        "edge_ids": [
+          "B0001_E000003",
+          "B0001_E000002",
+          "B0001_E000008",
+          "B0001_E000011"
+        ]
+      },
+      {
+        "manufacturing_feature_id": "MF_003",
+        "face_ids": [
+          "B0001_F000003"
+        ],
+        "edge_ids": [
+          "B0001_E000001",
+          "B0001_E000009",
+          "B0001_E000010",
+          "B0001_E000005"
+        ]
+      },
+      {
+        "manufacturing_feature_id": "MF_004",
+        "face_ids": [
+          "B0001_F000005"
+        ],
+        "edge_ids": [
+          "B0001_E000003",
+          "B0001_E000002",
+          "B0001_E000006",
+          "B0001_E000004"
+        ]
+      },
+      {
+        "manufacturing_feature_id": "MF_005",
+        "face_ids": [
+          "B0001_F000004"
+        ],
+        "edge_ids": [
+          "B0001_E000008",
+          "B0001_E000006",
+          "B0001_E000001",
+          "B0001_E000007"
+        ]
+      },
+      {
+        "manufacturing_feature_id": "MF_006",
+        "face_ids": [
+          "B0001_F000006"
+        ],
+        "edge_ids": [
+          "B0001_E000004",
+          "B0001_E000011",
+          "B0001_E000005",
+          "B0001_E000012"
+        ]
+      }
+    ],
+    "validation_status": "validated_on_current_turning_samples"
+  }
+}

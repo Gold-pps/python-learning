@@ -1,0 +1,184 @@
+{
+  "execution_preflight": {
+    "status": "ready",
+    "code": "ready",
+    "message": "执行配置预检通过",
+    "next_action": "未批准时请先批准当前工艺卡；已批准时可运行 Mastercam。",
+    "execution_profile_id": "golden-b5-frozen-reproduction-20261103"
+  },
+  "engineering_status": "pending",
+  "event_id": "8a1b353e-89a8-48db-8a14-4c17a7a07106",
+  "task_id": "fe58d955-567a-448e-8750-5f6b0d823333",
+  "result_id": "42b7f9d9-4d26-40b6-a611-a4a5187eb39c",
+  "revision": 1,
+  "run_id": "78bf7e26-327c-47ba-9d51-8c113b17048e",
+  "trace_id": "174967a6ee3d4c4ab408b5716262c985",
+  "source_request_id": "fde4c8fbc2774667a1ce63f530ae6b06",
+  "trigger_request_id": "db273ee44491454e8ca81f39651d5c5f",
+  "expected_feedback_version": 0,
+  "basis_feedback_version": 0,
+  "status": "ready",
+  "template_id": "process-card",
+  "template_version": "2",
+  "template_digest": "9816af4b58e04df0047fdd143d64df97e502b35df0f1547c8395af9154ddbdc5",
+  "report": {
+    "issues": [],
+    "total_count": 0,
+    "truncated": false,
+    "has_errors": false,
+    "has_nonrepairable_errors": false
+  },
+  "publication_state": "published",
+  "card": {
+    "identity": {
+      "event_id": "8a1b353e-89a8-48db-8a14-4c17a7a07106",
+      "task_id": "fe58d955-567a-448e-8750-5f6b0d823333",
+      "result_id": "42b7f9d9-4d26-40b6-a611-a4a5187eb39c",
+      "revision": 1,
+      "run_id": "78bf7e26-327c-47ba-9d51-8c113b17048e",
+      "trace_id": "174967a6ee3d4c4ab408b5716262c985",
+      "source_request_id": "fde4c8fbc2774667a1ce63f530ae6b06",
+      "trigger_request_id": "db273ee44491454e8ca81f39651d5c5f",
+      "provider": "template",
+      "basis_feedback_version": 0
+    },
+    "template_id": "process-card",
+    "template_version": "2",
+    "template_digest": "9816af4b58e04df0047fdd143d64df97e502b35df0f1547c8395af9154ddbdc5",
+    "profile_digest": "b946b26702270fbbe14614ec7b949a7039653f18bb82a13a5b12b4134eb8de51",
+    "header": {
+      "name": "圆环 Golden-B5",
+      "model_code": null,
+      "document_number": null,
+      "material": "2024",
+      "quantity": null,
+      "blank_specification": null,
+      "blank_quantity": null,
+      "pieces_per_blank": null
+    },
+    "operations": [
+      {
+        "id": "b5-op-1",
+        "sequence": 1,
+        "name": "外圆粗车",
+        "inspection_mode": null,
+        "resource_notes": null,
+        "steps": [
+          {
+            "id": "b5-step-1",
+            "sequence": 1,
+            "content": "外圆粗车",
+            "details": {
+              "parameters": {
+                "clearance": 0.0,
+                "depth": 0.0,
+                "feed": -0.15,
+                "retract": 0.0,
+                "rough_step": 0.4,
+                "rpm": 800,
+                "stock_x": 0.2,
+                "stock_z": 0.0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "b5-op-2",
+        "sequence": 2,
+        "name": "外圆精车",
+        "inspection_mode": null,
+        "resource_notes": null,
+        "steps": [
+          {
+            "id": "b5-step-2",
+            "sequence": 1,
+            "content": "外圆精车",
+            "details": {
+              "parameters": {
+                "clearance": 0.0,
+                "depth": 0.0,
+                "feed": -0.1,
+                "retract": 0.0,
+                "rpm": 1000
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "b5-op-3",
+        "sequence": 3,
+        "name": "内孔粗车",
+        "inspection_mode": null,
+        "resource_notes": null,
+        "steps": [
+          {
+            "id": "b5-step-3",
+            "sequence": 1,
+            "content": "内孔粗车",
+            "details": {
+              "parameters": {
+                "clearance": 0.0,
+                "depth": 0.0,
+                "feed": -0.15,
+                "retract": 0.0,
+                "rough_step": 0.4,
+                "rpm": 1500,
+                "stock_x": 0.2,
+                "stock_z": 0.0
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "b5-op-4",
+        "sequence": 4,
+        "name": "内孔精车",
+        "inspection_mode": null,
+        "resource_notes": null,
+        "steps": [
+          {
+            "id": "b5-step-4",
+            "sequence": 1,
+            "content": "内孔精车",
+            "details": {
+              "parameters": {
+                "clearance": 0.0,
+                "depth": 0.0,
+                "feed": -0.10000000000000002,
+                "retract": 0.0,
+                "rpm": 100
+              }
+            }
+          }
+        ]
+      },
+      {
+        "id": "b5-op-5",
+        "sequence": 5,
+        "name": "切断",
+        "inspection_mode": null,
+        "resource_notes": null,
+        "steps": [
+          {
+            "id": "b5-step-5",
+            "sequence": 1,
+            "content": "切断",
+            "details": {
+              "parameters": {
+                "clearance": 0.0,
+                "depth": 0.0,
+                "feed": -0.10000000000000002,
+                "retract": 0.0,
+                "rpm": 115
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "review": null
+}
