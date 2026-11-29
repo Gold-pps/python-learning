@@ -48,3 +48,11 @@ pytest-of-*/
 # 固定给 pytest / 临时文件用的仓库内目录（pyproject 里 `--basetemp` 指的就是它）
 .pytest-tmp/
 .tmp/
+
+# 工序链任务的落盘目录（第五阶段 H2）：`tasks/TURN-YYYY-NNNN/` 是运行产物 + 流水日志，
+# 可随时重跑生成；和 notes-qa 的 `data/` 同一个道理——别把"跑出来的东西"当资产提交。
+# 不带斜杠前缀＝任何层级都忽略（默认落在仓库根，用 --root 指别处也一样）
+.tasks/
+
+# IDE 的项目数据（会话、索引等），不属于源码
+.codebuddy/
