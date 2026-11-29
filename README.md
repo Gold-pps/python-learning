@@ -19,7 +19,7 @@
   > 要数字就现场算：引用数在 `data/usage.jsonl` 里，或直接看界面每次回答的"耗时与成本"行。
 - **成本**：一次问答 2~7 分钱（最多 2 次模型调用）；新记录**已带 `cost` 字段**，花费不用手记，跑
   `uv run python -m web.usage --summary` 现算（2026-10-20 之前的 37 条历史记录没有该字段，未计入——这是实话，不是 bug）；
-- **评估与工程化**：`pytest` **680 passed, 1 skipped**（含一层不依赖浏览器的 DOM 冒烟）+
+- **评估与工程化**：`pytest` **686 passed, 1 skipped**（含一层不依赖浏览器的 DOM 冒烟）+
   模型评估 10 条；`pyproject.toml` + `uv.lock` + GitHub Actions（push 自动跑 `ruff` 与 `pytest`，
   不联网、不用密钥）；技术债台账 `工程化改造记录.md` **T1~T60**，每条都是"现象 → 根因 → 改法 → 验证"；
 - **可被别的程序调用**：`notes-qa/mcp_server/`（MCP 协议，四个工具），已接进 **Codex** 与 **DSH**
@@ -161,7 +161,7 @@ uv run python eval_cases.py --unit-only
 ### 4. 跑测试与检查（仓库根）
 
 ```bash
-uv run pytest -q      # 680 passed, 1 skipped
+uv run pytest -q      # 686 passed, 1 skipped
 uv run ruff check .   # All checks passed
 ```
 

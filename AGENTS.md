@@ -8,7 +8,7 @@
 > （`notes-qa/rag/craft_extract.py`，实测报价 8 段约 0.021 元）。
 > **H3 已完成（2026-11-09）**：规则库 **91 条真实规则**（十一轮抽取累计 ≈0.7 元）+
 > **双来源问答**（`rag/dual_source.py`：规则命中与论文证据同框，0 元）。
-> `pytest` **680 passed, 1 skipped**，技术债台账到 T60。
+> `pytest` **686 passed, 1 skipped**，技术债台账到 T60。
 > 第三、四阶段已结项；第五阶段主题是"从资料问答走到工序链"，路线见
 > `agent-learning/学习路线-交接给教学AI.md`）
 
@@ -154,7 +154,7 @@ uv sync                # 按 uv.lock 安装到 .venv（含 dev 组 pytest / ruff
 uv sync --no-dev       # 只要运行依赖
 
 # 测试与检查（仓库根）
-uv run pytest -q       # 680 passed, 1 skipped（skip 是 Windows 非管理员平台限制）
+uv run pytest -q       # 686 passed, 1 skipped（skip 是 Windows 非管理员平台限制）
 uv run ruff check .    # All checks passed
 
 # G 代码静态检查（第五阶段 H1；在 agent-learning/process-ai 下；离线、0 元）
