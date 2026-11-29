@@ -411,6 +411,7 @@ def create_app(
         写进 `process-ai/.tasks/feedback.jsonl`，与命令行 `task feedback` 共用一份数据。
         """
         check_token(request, x_token)
+        from web.feedback import FeedbackUnavailable
         from web.feedback import append as append_feedback
 
         try:
@@ -423,7 +424,11 @@ def create_app(
                 why=body.why,
             )
         except ValueError as exc:
+            # 用户输入的问题 → 400，让前端提示改输入
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FeedbackUnavailable as exc:
+            # 磁盘/权限问题 → 503，并把"怎么修"原样带给前端；报 500 只会给一段栈
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
         return {"ok": True, "entry": entry}
 
     @app.get("/api/feedback/stats")

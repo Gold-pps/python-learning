@@ -18,6 +18,14 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 VERDICTS = {"adopt": "采纳", "reject": "否决", "unsure": "拿不准"}
+
+
+class FeedbackUnavailable(RuntimeError):
+    """反馈写不进去（权限/目录标签）——**不是用户输入错**，所以不能报 400。
+
+    单独一个类型，是为了让接口层能把它映射成 503（服务暂时不可用）而不是 500（未知异常），
+    并把"该怎么修"直接写给使用者看。
+    """
 """只给三档："部分采纳"事后没法统计，也说不清改了什么。"""
 
 DEFAULT_PATH = Path(__file__).resolve().parents[2] / "process-ai" / ".tasks" / "feedback.jsonl"
@@ -49,9 +57,22 @@ def append(
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
     target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with target.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except PermissionError as exc:
+        # 实测（2026-11-29）：IDE 终端里的 Python 跑在**低完整性级别**，
+        # 而 `agent-learning/` 曾被打上 Medium 标签（NW = 不许向上写），
+        # 于是整棵子树都写不了，前端只看到 500 + 一大段栈，没人能从里面看出该做什么。
+        raise FeedbackUnavailable(
+            f"写不进反馈文件：{target}\n"
+            f"原因：{exc}\n"
+            "常见原因：当前 Python 以**低完整性级别**运行，而该目录的完整性标签更高"
+            "（Windows 的 no-write-up 规则）。\n"
+            "处理：① 用普通 PowerShell（非 IDE 终端）启动；或 ② 把目录标签降下来：\n"
+            f'    icacls "{target.parent}" /setintegritylevel "(OI)(CI)L"'
+        ) from exc
     return entry
 
 
